@@ -262,8 +262,6 @@ namespace AirshipsLadMod
                 currentSpeedKmh = 0f;
                 return;
             }
-
-            // 1 Unity unit ≈ 1 meter -> m/s * 3.6 = km/h
             float speedMetersPerSec = Vector3.Distance(currentPos, lastRigPos) / Time.deltaTime;
             float instantSpeedKmh = speedMetersPerSec * 3.6f;
 
