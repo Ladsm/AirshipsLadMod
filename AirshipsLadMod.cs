@@ -33,7 +33,7 @@ using UnityEngine.SceneManagement;
 
 namespace AirshipsLadMod
 {
-    [BepInPlugin("com.modder.airships2.LadMod", "Airships2LadMod", "1.1.1")]
+    [BepInPlugin("com.modder.airships2.LadMod", "Airships2LadMod", "1.0.0")]
     public class LadModPlugin : BaseUnityPlugin
     {
         private Vector3? startingRigPos;
