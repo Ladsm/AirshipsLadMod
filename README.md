@@ -26,8 +26,8 @@ Screenshot:
 
 ### Compileing
 
-If you dont have the [.net sdk](https://dotnet.microsoft.com/en-us/download), then go do it first.
-Change AirshipsLadMod.csproj's paths to your real paths to .
+If you dont have the [.net sdk](https://dotnet.microsoft.com/en-us/download), then go do it first.  
+Change AirshipsLadMod.csproj's paths to your real paths.  
 Go to the console(cmd) and compile it.
 
 ```sh
@@ -38,7 +38,7 @@ Now you have `AirshipsLadMod.dll`
 
 ### Installing
 
-Download [BepInEx](https://github.com/BepInEx/BepInEx/releases) and unpack it in the Airships2 main folder.
+Download [BepInEx](https://github.com/BepInEx/BepInEx/releases) and unpack it in the Airships2 main folder.  
 Folder structure should look like this:
 
 ```text
@@ -55,6 +55,6 @@ winhttp.dll              File
 WinPixEventRuntime.dll   File
 ```
 
-Launch Airships 2.exe so BepInEx can create the folder structure.
-Inside BepInEx/plugins place `AirshipsLadMod.dll` and custom_islands.
+Launch Airships 2.exe so BepInEx can create the folder structure.  
+Inside BepInEx/plugins place `AirshipsLadMod.dll` and custom_islands.  
 That should be all :).
