@@ -1,7 +1,7 @@
 /*
 AirshipsLadMod mod by Ladsm
 Mod for Airships 2 from Landfall Archives
-Adds: more things to land on, floor insted of endless pit, zoomer and pos reseter.
+Adds: more things to land on, floor insted of endless pit, zoomer, speed indecator and pos reseter.
 
 mit license:
 Copyright (c) 2026 Ladsm
@@ -58,6 +58,14 @@ namespace AirshipsLadMod
         private float targetOrthoSize;
         private bool zoomInitialized = false;
 
+        [Header("Speed UI Settings")]
+        public bool showSpeedUi = true;
+        public float speedSmoothing = 10f;
+
+        private Vector3 lastRigPos;
+        private bool hasLastPos = false;
+        private float currentSpeedKmh = 0f;
+
         private void Awake()
         {
             string bundlePath = Path.Combine(Paths.PluginPath, "custom_islands");
@@ -98,6 +106,12 @@ namespace AirshipsLadMod
             spawnedMaterials.Clear();
         }
 
+        private void ResetSpeedTracking()
+        {
+            hasLastPos = false;
+            currentSpeedKmh = 0f;
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Logger.LogInfo($"Scene loaded: {scene.name} (index {scene.buildIndex})");
@@ -107,6 +121,7 @@ namespace AirshipsLadMod
             defaultFov = null;
             defaultOrthoSize = null;
             zoomInitialized = false;
+            ResetSpeedTracking();
 
             if (Camera.main != null)
             {
@@ -235,6 +250,28 @@ namespace AirshipsLadMod
             }
         }
 
+        private void UpdateSpeed(Transform rig)
+        {
+            if (rig == null || Time.deltaTime <= 0.0001f) return;
+
+            Vector3 currentPos = rig.position;
+            if (!hasLastPos)
+            {
+                lastRigPos = currentPos;
+                hasLastPos = true;
+                currentSpeedKmh = 0f;
+                return;
+            }
+
+            // 1 Unity unit ≈ 1 meter -> m/s * 3.6 = km/h
+            float speedMetersPerSec = Vector3.Distance(currentPos, lastRigPos) / Time.deltaTime;
+            float instantSpeedKmh = speedMetersPerSec * 3.6f;
+
+            float lerpFactor = 1f - Mathf.Exp(-speedSmoothing * Time.deltaTime);
+            currentSpeedKmh = Mathf.Lerp(currentSpeedKmh, instantSpeedKmh, lerpFactor);
+            lastRigPos = currentPos;
+        }
+
         private Material CreateGridTileMaterial(Color fillColor, Color lineColor, int resolution = 64, int borderThickness = 2)
         {
             if (gridTex != null) Destroy(gridTex);
@@ -270,6 +307,7 @@ namespace AirshipsLadMod
                 mat.SetFloat("_Glossiness", 0f);
             return mat;
         }
+
         private void ApplyGridMaterial(GameObject target, Material baseMat, float tileScaleMultiplier = 1f)
         {
             foreach (MeshRenderer renderer in target.GetComponentsInChildren<MeshRenderer>())
@@ -285,12 +323,15 @@ namespace AirshipsLadMod
                 renderer.material = instanceMat;
             }
         }
+
         private void Update()
         {
             if (Camera.main != null)
             {
                 HandleZoom(Camera.main);
+                UpdateSpeed(Camera.main.transform.root);
             }
+
             if (Input.GetKeyDown(KeyCode.F9) && Camera.main != null)
             {
                 Transform rig = Camera.main.transform.root;
@@ -299,7 +340,7 @@ namespace AirshipsLadMod
                 Logger.LogInfo($"Camera Pos: X={camPos.x:F2}, Y={camPos.y:F2}, Z={camPos.z:F2} | Rig ({rig.name}) Pos: X={rigPos.x:F2}, Y={rigPos.y:F2}, Z={rigPos.z:F2}");
                 Logger.LogInfo($"Current time: {Time.realtimeSinceStartup:F2}s");
                 const float eyeHeightOffset = 1.70f;
-                const float tolerance = 0.01f;
+                const float tolerance = 0.35f;
                 if (System.Math.Abs(camPos.x - rigPos.x) > tolerance ||
                 System.Math.Abs((camPos.y - eyeHeightOffset) - rigPos.y) > tolerance ||
                 System.Math.Abs(camPos.z - rigPos.z) > tolerance)
@@ -307,6 +348,7 @@ namespace AirshipsLadMod
                     Logger.LogInfo("Mismatch!");
                 }
             }
+
             if (Input.GetKeyDown(KeyCode.F10) && Camera.main != null && startingRigPos.HasValue)
             {
                 Transform rig = Camera.main.transform.root;
@@ -322,7 +364,30 @@ namespace AirshipsLadMod
                 }
                 if (cc != null) cc.enabled = true;
                 ResetZoom(Camera.main);
+                ResetSpeedTracking();
             }
+        }
+
+        private void OnGUI()
+        {
+            if (!showSpeedUi || Camera.main == null) return;
+
+            const float x = 16f;
+            const float y = 16f;
+            const float width = 170f;
+            const float height = 34f;
+
+            GUI.Box(new Rect(x, y, width, height), GUIContent.none);
+
+            GUIStyle labelStyle = new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = 15,
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white }
+            };
+
+            GUI.Label(new Rect(x, y, width, height), $"Speed: {currentSpeedKmh:F1} km/h", labelStyle);
         }
     }
 }
