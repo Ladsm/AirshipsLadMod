@@ -1,7 +1,8 @@
 /*
 AirshipsLadMod mod by Ladsm
 Mod for Airships 2 from Landfall Archives
-Adds: more things to land on, floor insted of endless pit, zoomer, speed indecator and pos reseter.
+Adds: more things to land on, floor insted of endless pit, zoomer,
+disables screen shake, speed indecator and pos reseter.
 
 mit license:
 Copyright (c) 2026 Ladsm
@@ -112,6 +113,36 @@ namespace AirshipsLadMod
             currentSpeedKmh = 0f;
         }
 
+        private void DisableScreenShake()
+        {
+            int disabledCount = 0;
+
+            foreach (UnityEngine.Object obj in UnityEngine.Object.FindObjectsOfType(typeof(RotationShake)))
+            {
+                if (obj is RotationShake rotShake)
+                {
+                    rotShake.multiplier = 0f;
+                    rotShake.enabled = false;
+                    disabledCount++;
+                }
+            }
+
+            foreach (UnityEngine.Object obj in UnityEngine.Object.FindObjectsOfType(typeof(ScaleShake)))
+            {
+                if (obj is ScaleShake scaleShake)
+                {
+                    scaleShake.multiplier = 0f;
+                    scaleShake.enabled = false;
+                    disabledCount++;
+                }
+            }
+
+            if (disabledCount > 0)
+            {
+                Logger.LogInfo($"Disabled {disabledCount} shake component(s).");
+            }
+        }
+
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             Logger.LogInfo($"Scene loaded: {scene.name} (index {scene.buildIndex})");
@@ -122,7 +153,7 @@ namespace AirshipsLadMod
             defaultOrthoSize = null;
             zoomInitialized = false;
             ResetSpeedTracking();
-
+            DisableScreenShake();
             if (Camera.main != null)
             {
                 Transform rig = Camera.main.transform.root;
@@ -152,7 +183,7 @@ namespace AirshipsLadMod
                 ApplyGridMaterial(safetyFloor, gridMat, 0.02f);
 
                 Vector3 startOrigin = new Vector3(0f, -42.29f, -143.09f);
-                const int islandCount = 500;
+                const int islandCount = 750;
 
                 for (int i = 0; i < islandCount; i++)
                 {

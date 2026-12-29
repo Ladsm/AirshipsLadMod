@@ -8,6 +8,7 @@ AirshipsLadMod is a unity mod for [LandFall Archives](https://landfall.se/landfa
 - Zoomer
 - Speed indecator
 - Position reseter.
+- Disables Screen Shake
 
 Screenshot:
 
